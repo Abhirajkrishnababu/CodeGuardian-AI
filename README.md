@@ -1,71 +1,143 @@
-# codeguardian-ai README
+# CodeGuardian-AI
 
-This is the README for your extension "codeguardian-ai". After writing up a brief description, we recommend including the following sections.
+CodeGuardian AI is an intelligent VS Code extension that detects common coding bugs, explains them using AI, and suggests quick fixes to improve code quality and developer productivity.
+
+## Project Overview
+
+Modern debugging tools often highlight syntax errors but fail to explain the underlying issue. CodeGuardian AI enhances the debugging process by providing:
+
+- Real-time bug detection
+- AI-powered bug explanation
+- Quick fix suggestions
+- Integrated debugging assistance inside VS Code
 
 ## Features
 
-Describe specific features of your extension including screenshots of your extension in action. Image paths are relative to this README file.
+### 1. Real-Time Bug Detection
+The extension analyzes code as developers type and highlights potential issues immediately.
 
-For example if there is an image subfolder under your extension project workspace:
+Example:
 
-\!\[feature X\]\(images/feature-x.png\)
 
-> Tip: Many popular extensions utilize animations. This is an excellent way to show off your extension! We recommend short, focused animations that are easy to follow.
+if(a == b)
 
-## Requirements
 
-If you have any requirements or dependencies, add a section describing those and how to install and configure them.
+Warning:
 
-## Extension Settings
+Possible bug: use === instead of ==
 
-Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
-
-For example:
-
-This extension contributes the following settings:
-
-* `myExtension.enable`: Enable/disable this extension.
-* `myExtension.thing`: Set to `blah` to do something.
-
-## Known Issues
-
-Calling out known issues can help limit users opening duplicate issues against your extension.
-
-## Release Notes
-
-Users appreciate release notes as you update your extension.
-
-### 1.0.0
-
-Initial release of ...
-
-### 1.0.1
-
-Fixed issue #.
-
-### 1.1.0
-
-Added features X, Y, and Z.
 
 ---
 
-## Following extension guidelines
+### 2. Diagnostic Highlighting
+Detected issues are underlined directly in the editor using the VS Code Diagnostic API.
 
-Ensure that you've read through the extensions guidelines and follow the best practices for creating your extension.
 
-* [Extension Guidelines](https://code.visualstudio.com/api/references/extension-guidelines)
+if(a == b)
+↑
+warning: use === instead of ==
 
-## Working with Markdown
 
-You can author your README using Visual Studio Code. Here are some useful editor keyboard shortcuts:
+---
 
-* Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux).
-* Toggle preview (`Shift+Cmd+V` on macOS or `Shift+Ctrl+V` on Windows and Linux).
-* Press `Ctrl+Space` (Windows, Linux, macOS) to see a list of Markdown snippets.
+### 3. Quick Fix Suggestions
+Developers can automatically fix detected issues.
 
-## For more information
+Example:
 
-* [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
-* [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
 
-**Enjoy!**
+Quick Fix → Replace == with ===
+
+
+---
+
+### 4. AI Bug Explanation
+CodeGuardian integrates AI to explain why a bug occurs and how to fix it.
+
+Example AI explanation:
+
+
+The == operator performs type coercion.
+Using === ensures strict equality comparison.
+
+
+---
+
+## Project Structure
+
+
+CodeGuardian-AI
+│
+├── src
+│ ├── extension.ts # Core extension logic
+│ └── ai
+│ └── aiService.ts # AI integration module
+│
+├── package.json
+├── README.md
+└── CHANGELOG.md
+
+
+---
+
+## Team Members
+
+| Member | Role |
+|------|------|
+| Abhiraj | Extension Core Development |
+| Lavanya | AI Integration (Groq API) |
+| Sanapathi | Debug UI & Panels |
+
+---
+
+## Technologies Used
+
+- Visual Studio Code Extension API
+- TypeScript
+- Node.js
+- Groq AI API
+- Git & GitHub
+
+---
+
+## Future Improvements
+
+- Multi-language bug detection
+- AI-generated test cases
+- Performance optimization suggestions
+- Security vulnerability detection
+
+---
+
+## Installation (Development Mode)
+
+1. Clone the repository
+2. Install dependencies
+
+
+npm install
+
+
+3. Compile the extension
+
+
+npm run compile
+
+
+4. Run the extension
+
+Press `F5` in VS Code to launch the Extension Development Host.
+
+---
+
+## Repository
+
+GitHub Repository:
+
+https://github.com/Abhirajkrishnababu/CodeGuardian-AI
+
+---
+
+## License
+
+This project is developed for educational and research purposes.
