@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { explainBug } from './ai/aiService';
+import { DebugPanel } from './ui/debugPanel';
 
 let diagnosticCollection: vscode.DiagnosticCollection;
 
@@ -46,9 +47,7 @@ async function analyzeCode(document: vscode.TextDocument) {
 
         const explanation = await explainBug(text);
 
-        vscode.window.showInformationMessage(explanation,
-            { modal: true }
-        );
+        DebugPanel.show(explanation);
 
         const lines = text.split("\n");
 
