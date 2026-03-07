@@ -1,26 +1,116 @@
-// The module 'vscode' contains the VS Code extensibility API
-// Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
+import { explainBug } from './ai/aiService';
 
-// This method is called when your extension is activated
-// Your extension is activated the very first time the command is executed
+let diagnosticCollection: vscode.DiagnosticCollection;
+
 export function activate(context: vscode.ExtensionContext) {
 
-	// Use the console to output diagnostic information (console.log) and errors (console.error)
-	// This line of code will only be executed once when your extension is activated
-	console.log('Congratulations, your extension "codeguardian-ai" is now active!');
+    console.log("CodeGuardian AI Activated!");
+    vscode.window.showInformationMessage("CodeGuardian AI Started");
 
-	// The command has been defined in the package.json file
-	// Now provide the implementation of the command with registerCommand
-	// The commandId parameter must match the command field in package.json
-	const disposable = vscode.commands.registerCommand('codeguardian-ai.helloWorld', () => {
-		// The code you place here will be executed every time your command is executed
-		// Display a message box to the user
-		vscode.window.showInformationMessage('Hello World from codeguardian-ai!');
-	});
+    diagnosticCollection = vscode.languages.createDiagnosticCollection("codeguardian");
+    context.subscriptions.push(diagnosticCollection);
 
-	context.subscriptions.push(disposable);
+    const changeListener = vscode.workspace.onDidChangeTextDocument((event) => {
+
+        const document = event.document;
+
+        if (document.languageId !== "javascript") {
+            return;
+        }
+
+        analyzeCode(document);
+
+    });
+
+    context.subscriptions.push(changeListener);
+
+    // Register Quick Fix provider
+    context.subscriptions.push(
+        vscode.languages.registerCodeActionsProvider(
+            "javascript",
+            new QuickFixProvider(),
+            {
+                providedCodeActionKinds: [vscode.CodeActionKind.QuickFix]
+            }
+        )
+    );
 }
 
-// This method is called when your extension is deactivated
+async function analyzeCode(document: vscode.TextDocument) {
+
+    const text = document.getText();
+    const diagnostics: vscode.Diagnostic[] = [];
+
+    if (text.includes("==")) {
+
+        const explanation = await explainBug(text);
+
+        vscode.window.showInformationMessage(explanation);
+
+        const lines = text.split("\n");
+
+        lines.forEach((line, index) => {
+
+            const bugIndex = line.indexOf("==");
+
+            if (bugIndex !== -1 && !line.includes("===")) {
+
+                const range = new vscode.Range(
+                    new vscode.Position(index, bugIndex),
+                    new vscode.Position(index, bugIndex + 2)
+                );
+
+                const diagnostic = new vscode.Diagnostic(
+                    range,
+                    "Possible bug: use === instead of ==",
+                    vscode.DiagnosticSeverity.Warning
+                );
+
+                diagnostic.code = "replace-with-triple-equals";
+
+                diagnostics.push(diagnostic);
+            }
+
+        });
+    }
+
+    diagnosticCollection.set(document.uri, diagnostics);
+}
+
+class QuickFixProvider implements vscode.CodeActionProvider {
+
+    provideCodeActions(
+        document: vscode.TextDocument,
+        range: vscode.Range,
+        context: vscode.CodeActionContext
+    ): vscode.CodeAction[] {
+
+        const actions: vscode.CodeAction[] = [];
+
+        context.diagnostics.forEach(diagnostic => {
+
+            if (diagnostic.code === "replace-with-triple-equals") {
+
+                const fix = new vscode.CodeAction(
+                    "Replace == with ===",
+                    vscode.CodeActionKind.QuickFix
+                );
+
+                fix.edit = new vscode.WorkspaceEdit();
+                fix.edit.replace(
+                    document.uri,
+                    diagnostic.range,
+                    "===".substring(0, 3)
+                );
+
+                actions.push(fix);
+            }
+
+        });
+
+        return actions;
+    }
+}
+
 export function deactivate() {}
