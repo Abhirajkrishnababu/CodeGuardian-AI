@@ -46,7 +46,9 @@ async function analyzeCode(document: vscode.TextDocument) {
 
         const explanation = await explainBug(text);
 
-        vscode.window.showInformationMessage(explanation);
+        vscode.window.showInformationMessage(explanation,
+            { modal: true }
+        );
 
         const lines = text.split("\n");
 
