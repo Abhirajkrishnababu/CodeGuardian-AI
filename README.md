@@ -141,3 +141,5 @@ https://github.com/Abhirajkrishnababu/CodeGuardian-AI
 ## License
 
 This project is developed for educational and research purposes.
+
+AI integration module by Lavanya.
